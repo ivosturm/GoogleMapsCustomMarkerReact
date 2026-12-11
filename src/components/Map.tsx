@@ -90,6 +90,7 @@ interface GoogleMapsPropsExtended {
     lngAttrUpdate?: EditableValue<Big | string>;
     formattedAddressAttrUpdate?: EditableValue<string>;
     locations?: MarkerProps[];
+    singleItemMissingPosition: boolean;
     enableMarkerClusterer: boolean;
     enableClusterSpiderfier: boolean;
     MCGridSize: number;
@@ -150,7 +151,8 @@ const Map: React.FC<GoogleMapsPropsExtended> = (props) => {
     const childLegend = useRef<Legend>(null);
     let currentLocation: PositionProps;
 
-    const prevLocationsRef = useRef<MarkerProps[]>([]);
+    const prevLocationsRef = useRef<MarkerProps[] | undefined>(undefined);
+    const prevSingleItemMissingPositionRef = useRef<boolean | undefined>(undefined);
 
     const locationsChanged = (prevLocations: typeof props.locations, newLocations: typeof props.locations) => {
         if (!prevLocations || prevLocations.length !== (newLocations?.length ?? 0)) {
@@ -351,7 +353,8 @@ const Map: React.FC<GoogleMapsPropsExtended> = (props) => {
     useEffect(() => {
         if (isLoaded && map) {
             const prevLocations = prevLocationsRef.current;
-            if (locationsChanged(prevLocations, props.locations)) {
+            if (locationsChanged(prevLocations, props.locations) ||
+                prevSingleItemMissingPositionRef.current !== props.singleItemMissingPosition) {
                 // Reload or update the map
                 // Your map update logic here
                 console.debug(logNode + "locations changed, calling handleOnGoogleApiLoaded");
@@ -365,8 +368,9 @@ const Map: React.FC<GoogleMapsPropsExtended> = (props) => {
                 console.debug(logNode + "locations did not change, no update needed.");
             }
             prevLocationsRef.current = props.locations ?? [];
+            prevSingleItemMissingPositionRef.current = props.singleItemMissingPosition;
         }
-    }, [isLoaded, map, props.locations]);
+    }, [isLoaded, map, props.locations, props.singleItemMissingPosition]);
 
 
     function clickHandler(event: any, location: MarkerProps) {
@@ -475,9 +479,7 @@ const Map: React.FC<GoogleMapsPropsExtended> = (props) => {
         // store map in state, so this function can be called a second time once the API and map are already loaded
         if (isLoaded) {
             if (
-                props.locations &&
-                props.locations.length &&
-                props.locations[0].isNew &&
+                props.singleItemMissingPosition &&
                 props.zoomToCurrentLocation
             ) {
                 zoomToCurrentLocation(map);
@@ -498,19 +500,15 @@ const Map: React.FC<GoogleMapsPropsExtended> = (props) => {
             lng: props.defaultLng ? Number(props.defaultLng) : 0
         };
 
-        // one existing single object
-        if (props.locations && props.locations.length === 1) {
-            // if only object is new, shouldn't have coordinates, hence zoom to default
-            if (props.locations[0].isNew) {
-                // in case current location is used, zoom is already triggered when adding marker
-                if (!props.zoomToCurrentLocation) {
-                    console.debug(logNode + "setting map to default position!");
-                    map.setCenter(position);
-                }
-            } // if only object is not new, zoom to that position. Should have been added to bounds in loop before
-            else if (!props.locations[0].isNew) {
-                map.setCenter(mapBounds.getCenter());
+        if (props.singleItemMissingPosition) {
+            if (!props.zoomToCurrentLocation) {
+                map.setCenter(position);
             }
+            if (props.overruleFitBoundsZoom) {
+                map.setZoom(props.lowestZoom);
+            }
+        } else if (props.locations && props.locations.length === 1) {
+            map.setCenter(mapBounds.getCenter());
             // if single object, check on selected zoom overrule
             if (props.overruleFitBoundsZoom) {
                 console.debug(logNode + "overruling zoomlevel for single marker to: " + props.lowestZoom);
@@ -591,6 +589,7 @@ const Map: React.FC<GoogleMapsPropsExtended> = (props) => {
                             symbol: location.symbol,
                             color: location.color,
                             size: location.size,
+                            opacity: location.opacity,
                             onClick: (event: google.maps.MapMouseEvent) => {
                                 clickHandler(
                                     event,

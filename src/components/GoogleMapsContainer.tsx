@@ -6,7 +6,6 @@
 import {
     DynamicValue,
     WebImage,
-    ObjectItem,
     EditableValue,
     ListValue,
     ListActionValue,
@@ -31,8 +30,9 @@ import {
     MarkerImagesType
 } from "../../typings/GoogleMapsCustomMarkerProps";
 import { MarkerProps } from "./Marker";
-import { Fragment, createElement } from "react";
+import { Fragment, createElement, useEffect } from "react";
 import _ from "lodash";
+import { getValidMarkerPositions } from "./MarkerPositions";
 
 import {Position} from 'geojson';
 
@@ -126,10 +126,6 @@ export interface GoogleMapsContainerState {
     editable: boolean;
 }
 
-interface GoogleMapsContainerProps extends GoogleMapsWidgetProps {
-    locations: MarkerProps[];
-}
-
 const logNode: string = "Google Maps Custom Marker widget: ";
 
 const isPosition = (pos: Position | Position[] | Position[][]): pos is Position => {
@@ -166,10 +162,9 @@ const onMarkerComplete = (position: Position | Position[] | Position[][], draw: 
     }
 }
 
-export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
+export const GoogleMapsContainer = (props: GoogleMapsWidgetProps) => {
 
-    let mxObjects: ObjectItem[] = [];
-
+    const locations: MarkerProps[] = [];
     let _lineCoordinateList: PositionProps[] = [];
     let legendByIcons = false;
     let lineOptions: google.maps.PolylineOptions = {};
@@ -186,15 +181,26 @@ export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
         containerStyle.height = props.mapHeight + "px";
     }
     const datasource = props.markerObjects;
+    const availableItems = datasource?.status === ValueStatus.Available ? datasource.items : undefined;
+    const datasourceAvailable = Boolean(availableItems);
+    const { markers, invalidLatitudeCount, invalidLongitudeCount, invalidMarkerCount } = getValidMarkerPositions(
+        availableItems ?? [],
+        props.latAttr,
+        props.lngAttr
+    );
+    useEffect(() => {
+        if (datasourceAvailable && invalidMarkerCount > 0) {
+            console.warn(
+                logNode + `${invalidMarkerCount} marker(s) cannot be displayed because ${invalidLatitudeCount} latitude value(s) and ${invalidLongitudeCount} longitude value(s) are invalid.`
+            );
+        }
+    }, [datasourceAvailable, invalidLatitudeCount, invalidLongitudeCount, invalidMarkerCount]);
+
     if (!datasource || datasource.status !== ValueStatus.Available || !datasource.items) {
         return null;
     }
 
     let draggable = false,
-    isNew = false,
-    lat = Number(props.defaultLat),
-    lng = Number(props.defaultLng),
-    opacity = 1,
     name = "",
     icon: string,
     iconImage: DynamicValue<WebImage>,
@@ -216,22 +222,12 @@ export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
                 }
             }
         }
-        mxObjects = datasource.items;
-        mxObjects.map(mxObject => {
+        markers.forEach(({ object: mxObject, lat, lng }) => {
             // due to bug in Mendix Pluggable Widget API, readOnly field is always true for datasource objects, hence use attribute
             /*
             draggable = /*!props.coordinatesStringAttr(mxObject).readOnly;
             editable = !props.coordinatesStringAttr(mxObject).readOnly;
             */
-            if (props.latAttr && props.lngAttr){
-                lat = Number(props.latAttr.get(mxObject).value);
-                lng = Number(props.lngAttr.get(mxObject).value);
-            }
-
-            if (!lat) {
-                isNew = true;
-            }
-
             props.enumAttr ? (icon = String(props.enumAttr.get(mxObject).value)) : null;
 
             if (props.enumAttr && mxObject) {
@@ -252,7 +248,11 @@ export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
                 : markerSizeDefault;
 
             props.colorAttr ? (color = String(props.colorAttr.get(mxObject).value)) : markerColorDefault;
-            props.opacityAttr ? (opacity = Number(props.opacityAttr.get(mxObject).value)) : 0;
+            const opacityValue = props.opacityAttr?.get(mxObject).value;
+            const opacity = opacityValue == null ? 1 : Number(opacityValue);
+            if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1) {
+                console.warn(logNode + `Marker ${mxObject.id} has an invalid opacity; expected a value between 0 and 1.`);
+            }
             props.formattedAddressAttrUpdate
                 ? (formattedAddress = String(props.formattedAddressAttrUpdate.value))
                 : "";   
@@ -260,20 +260,17 @@ export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
             props.displayNameAttr ? (name = String(props.displayNameAttr.get(mxObject).value)) : "Location";
             // build up internal array to being able to show a Polyline
             // through all markers if requested with showLines = true
-            // exclude new markers as they could already have current location as position
-            props.showLines && !isNew ? _lineCoordinateList.push({ lat, lng }) : null;
-
-            let indexObj = -1;
+            props.showLines ? _lineCoordinateList.push({ lat, lng }) : null;
 
             const markerObj = {
                 guid: mxObject.id,
-                isNew,
+                isNew: false,
                 mxObject,
                 name,
                 color,
                 size,
                 symbol,
-                opacity,
+                opacity: Number.isFinite(opacity) && opacity >= 0 && opacity <= 1 ? opacity : 1,
                 iconImage,
                 visible: true,
                 draggable,
@@ -285,17 +282,7 @@ export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
                 formattedAddress
             } as MarkerProps;
 
-            indexObj = -1;
-            props.locations.filter((location, index) => {
-                if (location.guid === markerObj.guid) {
-                    indexObj = index;
-                }
-            });
-            // object exists -> remove old by index and add new
-            if (indexObj > -1) {
-                props.locations.splice(indexObj, 1);
-            }
-            props.locations.push(markerObj);
+            locations.push(markerObj);
         });
 
         // create style options for Normal / Dotted / Dashed line between markers
@@ -324,7 +311,7 @@ export const GoogleMapsContainer = (props: GoogleMapsContainerProps) => {
             };
         }
     }
-const singleItemEditableMode = ((props.locations && props.locations.length === 1 && props.locations[0].isNew));
+    const singleItemMissingPosition = datasource.items.length === 1 && invalidMarkerCount === 1;
     return (
         <div style={{ height: containerStyle.height, width: containerStyle.width }} className={"googlemaps-custommarker"}>
             <APIProvider
@@ -341,7 +328,8 @@ const singleItemEditableMode = ((props.locations && props.locations.length === 1
                         mapContainerStyle={containerStyle}
                         defaultLat={props.defaultLat}
                         defaultLng={props.defaultLng}
-                        locations={props.locations}
+                        locations={locations}
+                        singleItemMissingPosition={singleItemMissingPosition}
                         lowestZoom={props.lowestZoom}
                         latAttrUpdate={props.latAttrUpdate}
                         lngAttrUpdate={props.lngAttrUpdate}
@@ -395,7 +383,7 @@ const singleItemEditableMode = ((props.locations && props.locations.length === 1
                     {/* Always render DrawingControls but pass editable flag */}
                     <DrawingControls 
                         draw={draw} 
-                        editable={!props.latAttrUpdate?.readOnly && singleItemEditableMode} 
+                        editable={Boolean(props.latAttrUpdate && !props.latAttrUpdate.readOnly && singleItemMissingPosition)}
                     />
                             </>
                     )}

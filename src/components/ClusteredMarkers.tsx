@@ -288,7 +288,9 @@ export const ClusteredMarkers = ({
                     }}
                     symbol={(leaf.feature.properties as GeoJsonProperties)?.["symbol"]}
                     size={(leaf.feature.properties as GeoJsonProperties)?.["size"]}
-                    opacity={(leaf.feature.properties as GeoJsonProperties)?.["opacity"]}
+                    opacity={geojson.features.find(feature =>
+                        feature.properties?.["guid"] === leaf.feature.properties?.["guid"]
+                    )?.properties?.["opacity"] ?? (leaf.feature.properties as GeoJsonProperties)?.["opacity"]}
                     color={(leaf.feature.properties as GeoJsonProperties)?.["color"]}
                     iconImage={(leaf.feature.properties as GeoJsonProperties)?.["iconImage"]}
                     guid={String((leaf.feature.properties as GeoJsonProperties)?.["guid"])}

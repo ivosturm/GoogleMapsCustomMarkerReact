@@ -176,7 +176,7 @@
 				</property>
 				<property key="opacityAttr" type="attribute" required="false" dataSource="markerObjects">
 					<caption>Object opacity</caption>
-					<description>The Marker opacity between 0.0 and 1.0. The value 0.0 means completely opaque / not visible. Defaults to 1.0.</description> 
+					<description>The marker symbol opacity between 0.0 (transparent) and 1.0 (opaque). Defaults to 1.0 when empty or invalid. Does not apply to enum-based images.</description>
 					<attributeTypes>
 						<attributeType name="Decimal"/>
 					</attributeTypes>

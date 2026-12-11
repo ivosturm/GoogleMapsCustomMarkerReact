@@ -35,6 +35,7 @@ CUSTOMIZATION
 	* API Key: Feed the widget with a datasource that fetches the API Key. Easiest config is creating a non persistent entity 'Authorization' with 1 attribute 'API Key'. Create that in the data source MF, set the attribute with the constant value of the API key, add the newly created API Key object to a list (because widget always needs a list as datasource sadly..).		
 	* Data source: the Mendix objects containing the Location data
 	* For Position: Latitude / Longitude attributes: required format: Decimal
+		* Markers with empty, non-numeric, non-finite, or out-of-range coordinates are skipped. Latitude must be between -90 and 90, and longitude between -180 and 180 (inclusive). The browser console reports the number of affected markers and the separate counts of invalid latitude and longitude values.
 	* For Editing of Position: Lat Attribute (for updates) / Lng Attribute (for updates)
 	* For Reverse geocoding (retrieving addresses when dragging marker): Formatted Address 
 	* Appearance: Enum attribute / Color + Symbol + Size attribute: 
@@ -42,6 +43,7 @@ CUSTOMIZATION
 		* If no Enum attribute selected then configure at least Color and Symbol attribute and optional the Size attribute. 
 			* Symbol attribute; please use an enumeration attribute with possible keys: 'MARKER','CIRCLE','DIAMOND','TRIANGLE','STAR','CROSS'.
 			* Size attribute; please use an enumeration attribute with possible keys: 'XXS','XS','S','M','L'
+			* Opacity attribute (optional): select a Decimal attribute from the marker data source, with values from 0 (transparent) to 1 (opaque). Empty or invalid values default to 1; invalid values are reported in the browser console. This applies to symbols, including individual clustered and spiderfied markers, not enum-based images or cluster icons.
 
 * All other features 
 	1. Legend (based on enumeration or symbols)

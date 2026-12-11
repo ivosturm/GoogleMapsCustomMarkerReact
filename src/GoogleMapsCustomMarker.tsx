@@ -72,7 +72,6 @@ export default class GoogleMapsCustomMarker extends Component<GoogleMapsCustomMa
                 zoomToCurrentLocation={this.props.zoomToCurrentLocation}
                 overruleFitBoundsZoom={this.props.overruleFitBoundsZoom}
                 lowestZoom={this.props.lowestZoom}
-                locations={[]}
                 styleArray={this.props.styleArray}
                 legendEnabled={this.props.legendEnabled}
                 legendEntries={this.props.legendEntries}
