@@ -1,4 +1,4 @@
-import { createElement, useCallback } from "react";
+import { useCallback } from "react";
 import { AdvancedMarker, AdvancedMarkerAnchorPoint, useAdvancedMarkerRef } from "@vis.gl/react-google-maps";
 
 type FeaturesClusterMarkerProps = {

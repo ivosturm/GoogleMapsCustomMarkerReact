@@ -1,4 +1,4 @@
-import { createElement, Fragment, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Supercluster, { ClusterProperties } from "supercluster";
 import { FeatureCollection, GeoJsonProperties, Point } from "geojson";
 import { useMap } from "@vis.gl/react-google-maps";

@@ -3,8 +3,17 @@
  * WARNING: All changes made to this file will be overwritten
  * @author Mendix Widgets Framework Team
  */
+import {
+    ActionValue,
+    DynamicValue,
+    EditableValue,
+    ListActionValue,
+    ListAttributeValue,
+    ListValue,
+    ListWidgetValue,
+    WebImage
+} from "mendix";
 import { ComponentType, CSSProperties, ReactNode } from "react";
-import { ActionValue, DynamicValue, EditableValue, ListValue, ListActionValue, ListAttributeValue, ListWidgetValue, WebImage } from "mendix";
 import { Big } from "big.js";
 
 export type DefaultMapTypeEnum = "ROADMAP" | "SATELLITE" | "HYBRID" | "TERRAIN";
@@ -29,7 +38,7 @@ export type Opt_tiltEnum = "d0" | "d45";
 
 export interface MarkerImagesPreviewType {
     enumKey: string;
-    enumImage: { type: "static"; imageUrl: string; } | { type: "dynamic"; entity: string; } | null;
+    enumImage: { type: "static"; imageUrl: string } | { type: "dynamic"; entity: string } | null;
 }
 
 export interface LegendEntriesPreviewType {
@@ -144,7 +153,7 @@ export interface GoogleMapsCustomMarkerPreviewProps {
     lngAttrUpdate: string;
     formattedAddressAttrUpdate: string;
     enumAttr: string;
-    defaultIcon: { type: "static"; imageUrl: string; } | { type: "dynamic"; entity: string; } | null;
+    defaultIcon: { type: "static"; imageUrl: string } | { type: "dynamic"; entity: string } | null;
     markerImages: MarkerImagesPreviewType[];
     colorAttr: string;
     opacityAttr: string;

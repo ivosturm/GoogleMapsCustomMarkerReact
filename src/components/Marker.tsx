@@ -3,7 +3,7 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable linebreak-style */
-import React, { createElement, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AdvancedMarker, AdvancedMarkerAnchorPoint } from '@vis.gl/react-google-maps';
 import { ObjectItem, EditableValue, DynamicValue, WebImage } from "mendix";
 import { Big } from "big.js";

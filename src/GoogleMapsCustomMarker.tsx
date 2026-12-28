@@ -1,5 +1,5 @@
 
-import { createElement, Component, ReactNode } from "react";
+import { Component, ReactNode } from "react";
 import { ValueStatus } from "mendix";
 import { GoogleMapsCustomMarkerContainerProps } from "../typings/GoogleMapsCustomMarkerProps";
 

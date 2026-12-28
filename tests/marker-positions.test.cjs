@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-require("ts-node").register({ transpileOnly: true, compilerOptions: { module: "commonjs" } });
+require("ts-node").register({ transpileOnly: true, compilerOptions: { module: "commonjs", moduleResolution: "node" } });
 const { Big } = require("big.js");
 const { getValidMarkerPositions } = require("../src/components/MarkerPositions");
 

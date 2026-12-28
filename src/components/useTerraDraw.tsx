@@ -5,7 +5,9 @@ import {TerraDrawGoogleMapsAdapter} from 'terra-draw-google-maps-adapter';
 import {Position} from 'geojson';
 
 import {createTerraDrawModes} from './TerraDrawConfig';
-import { HexColorStyling } from 'terra-draw/dist/common';
+import type { TerraDrawExtend } from 'terra-draw';
+
+type HexColorStyling = TerraDrawExtend.HexColorStyling;
 
 const logNode = "Google Maps Custom Marker widget: Terra Draw function: ";
 

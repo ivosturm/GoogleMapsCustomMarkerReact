@@ -1,4 +1,4 @@
-import { createElement, memo} from 'react';
+import { memo} from 'react';
 import {Feature, Point} from 'geojson';
 import { InfoWindow } from '@vis.gl/react-google-maps';
 
@@ -16,7 +16,7 @@ export const InfoWindowContent = memo(({features, text}: InfowindowContentProps)
     console.dir(props)
 
     return (
-      <InfoWindow></InfoWindow>  
+      <InfoWindow></InfoWindow>
     );
   }
 

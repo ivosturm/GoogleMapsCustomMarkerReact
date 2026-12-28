@@ -1,4 +1,3 @@
-import { createElement } from "react";
 import {ControlPosition, MapControl} from '@vis.gl/react-google-maps';
 import { LEGEND_TOGGLE_ICON } from './Legend';
 

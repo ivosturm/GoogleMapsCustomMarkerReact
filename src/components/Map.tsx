@@ -2,7 +2,7 @@
 // @ts-ignore TS6133
 import { Map as GoogleMapComponent, InfoWindow, useApiIsLoaded, useMap  } from '@vis.gl/react-google-maps';
 // @ts-ignore TS6133
-import { Fragment, createElement, useCallback, useEffect, useState, useRef } from "react";
+import { Fragment, useCallback, useEffect, useState, useRef } from "react";
 import { ObjectItem, ListWidgetValue, EditableValue, ListActionValue } from "mendix";
 
 // @ts-ignore TS6133

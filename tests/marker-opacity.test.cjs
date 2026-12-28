@@ -4,7 +4,7 @@ const Module = require("node:module");
 const React = require("react");
 const { act, create } = require("react-test-renderer");
 
-require("ts-node").register({ transpileOnly: true, compilerOptions: { module: "commonjs" } });
+require("ts-node").register({ transpileOnly: true, compilerOptions: { module: "commonjs", moduleResolution: "node" } });
 
 const originalLoad = Module._load;
 const ClusterMock = () => null;

@@ -1,5 +1,3 @@
-import { createElement } from "react";
-
 export function preview() {
     return <div>Google Maps Custom Marker Widget</div>;
 }

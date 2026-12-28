@@ -1,5 +1,4 @@
-/** @jsx React.createElement */
-import React, { Fragment } from 'react';
+import React from 'react';
 import {Position} from 'geojson';
 
 import {useTerraDraw} from './useTerraDraw';

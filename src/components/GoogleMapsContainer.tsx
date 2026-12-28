@@ -30,7 +30,7 @@ import {
     MarkerImagesType
 } from "../../typings/GoogleMapsCustomMarkerProps";
 import { MarkerProps } from "./Marker";
-import { Fragment, createElement, useEffect } from "react";
+import { useEffect } from "react";
 import _ from "lodash";
 import { getValidMarkerPositions } from "./MarkerPositions";
 
